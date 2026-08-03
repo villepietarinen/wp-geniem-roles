@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## Unreleased
 
+### Added
+- New filter `geniem/roles/reset_protected_roles` lets developers keep roles owned by other plugins (e.g. WooCommerce `shop_manager`/`customer`, or the `manage_woocommerce` cap on `administrator`) when calling `Roles::reset_roles()`.
+
 ## Released
 
 ## [1.6.1] - 2024-05-20

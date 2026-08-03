@@ -67,6 +67,16 @@ Helper function for debugging and controlled reseting of the roles.
 \Geniem\Roles::reset_roles();
 ```
 
+To avoid destroying roles owned by other plugins (for example WooCommerce's
+`shop_manager`, `customer`, and the `manage_woocommerce` capability on
+`administrator`), protect them via the `geniem/roles/reset_protected_roles`
+filter. Roles listed here are left untouched during the reset:
+```php
+add_filter( 'geniem/roles/reset_protected_roles', function () {
+    return [ 'administrator', 'shop_manager', 'customer' ];
+} );
+```
+
 ## Reset roles to WordPress default roles
 wp-geniem-roles resets all roles to WordPress default ones with one method.
 ```php

@@ -869,14 +869,22 @@ final class Roles {
      * Reset roles from the database.
      * Run this before your role changes on your theme.
      *
+     * Roles listed via the `geniem/roles/reset_protected_roles` filter are
+     * kept intact. This prevents plugins that register their own roles and
+     * capabilities (e.g. WooCommerce: `shop_manager`, `customer`, and the
+     * `manage_woocommerce` cap on `administrator`) from being wiped.
+     *
      * @return void
      */
     public static function reset_roles() {
 
         global $wp_roles;
 
-        // Check if multisite and roles reset is requested from CLI
-        // Reset roles on all sites
+        // Roles that must never be removed by the reset.
+        $protected_roles = apply_filters( 'geniem/roles/reset_protected_roles', [] );
+
+        // Check if multisite and role reset is requested from CLI
+        // Reset roles on all current sites
         if ( \is_multisite() && defined( 'WP_CLI' ) && WP_CLI ) {
             // Get the sites. Default amount is 100 and there is no flag to list all sites so we have to use
             // high number here. Maybe would be better to use custom SQL query later if there is going to be
@@ -890,6 +898,9 @@ final class Roles {
                 \switch_to_blog( $site->blog_id );
 
                 foreach ( $wp_roles->roles as $role_name => $role ) {
+                    if ( \in_array( $role_name, $protected_roles, true ) ) {
+                        continue;
+                    }
                     \remove_role( $role_name );
                 }
 
@@ -902,6 +913,9 @@ final class Roles {
         else {
             // Single site
             foreach ( $wp_roles->roles as $role_name => $role ) {
+                if ( \in_array( $role_name, $protected_roles, true ) ) {
+                    continue;
+                }
                 \remove_role( $role_name );
             }
 
